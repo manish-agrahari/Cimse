@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<!-- saved from url=(0067)https://cdpn.io/manish-agrahari/fullpage/myeMzOY?nocache=true&view= -->
+<html lang="en"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+  
+  
+
+    <link rel="apple-touch-icon" type="image/png" href="https://cpwebassets.codepen.io/assets/favicon/apple-touch-icon-5ae1a0698dcc2402e9712f7d01ed509a57814f994c660df9f7a952f3060705ee.png">
+
+    <meta name="apple-mobile-web-app-title" content="CodePen">
+
+    <link rel="icon" type="image/x-icon" href="https://cpwebassets.codepen.io/assets/favicon/favicon-aec34940fbc1a6e787974dcd360f2c6b63348d4b1f4e06c77743096d55480f33.ico">
+
+    <link rel="mask-icon" type="image/x-icon" href="https://cpwebassets.codepen.io/assets/favicon/logo-pin-b4b4269c16397ad2f0f7a01bcdf513a1994f4c94b8af2f191c09eb0d601762b1.svg" color="#111">
+
+
+
+  
+    <script src="./stopExecutionOnTimeout-2c7831bb44f98c1391d6a4ffda0e1fd302503391ca806e7fcc7b9b87197aec26.js.download"></script>
+
+
+  <title>Untitled</title>
+
+    <link rel="canonical" href="https://codepen.io/manish-agrahari/pen/myeMzOY">
+  
+  
+  
+  
+<style>
+:root{
+  --bg:#f7f9fc; --card:#fff; --accent:#2563eb; --muted:#6b7280; --danger:#ef4444;
+  --radius:12px; --shadow:0 6px 18px rgba(16,24,40,0.06);
+  font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, Arial;
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;background:var(--bg);color:#0f172a}
+.app-root{min-height:100vh;padding:12px}
+
+/* auth card center */
+.card{background:var(--card);border-radius:12px;box-shadow:var(--shadow);padding:14px}
+.center{display:flex;flex-direction:column;align-items:center;gap:10px}
+.hidden{display:none}
+.muted{color:var(--muted);font-size:0.95rem}
+
+/* AUTH */
+#authSection{max-width:420px;margin:40px auto;padding:20px}
+#authSection h1{margin:0;font-size:1.3rem}
+.tabs{display:flex;border-radius:10px;overflow:hidden;border:1px solid #eef2f7}
+.tab-btn{flex:1;padding:8px 10px;border:0;background:transparent;cursor:pointer}
+.tab-btn.active{background:var(--accent);color:white}
+.form{width:100%;display:flex;flex-direction:column;gap:8px}
+.form label{display:block;font-size:0.95rem}
+.form input{width:100%;padding:10px;border-radius:8px;border:1px solid #e6e9ef}
+.actions{display:flex;justify-content:center;margin-top:4px}
+.actions button{padding:8px 12px;border-radius:8px;border:0;background:var(--accent);color:white;cursor:pointer}
+
+/* MAIN LAYOUT */
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px}
+.topbar h2{margin:0;font-size:1rem}
+.top-controls{display:flex;align-items:center;gap:10px}
+.top-controls input{padding:8px 10px;border-radius:10px;border:1px solid #e6e9ef}
+.user-area{display:flex;align-items:center;gap:8px}
+.ghost{padding:6px 10px;border-radius:8px;border:1px solid #e6e9ef;background:transparent;cursor:pointer}
+
+/* layout grid */
+.layout{display:grid;grid-template-columns:1fr;gap:12px}
+.leftcol,.centercol,.rightcol{}
+
+/* lists */
+.list{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:8px}
+.course-item{display:flex;align-items:center;justify-content:space-between;padding:8px;border-radius:8px;border:1px solid #f1f5f9}
+.course-select{background:transparent;border:0;text-align:left;flex:1;cursor:pointer;padding:6px}
+.small-actions{display:flex;gap:8px;margin:8px 0}
+.small-actions input{flex:1;padding:8px;border-radius:8px;border:1px solid #e6e9ef}
+.small-actions button{padding:8px 10px;border-radius:8px;border:0;background:var(--accent);color:white;cursor:pointer}
+
+/* course view */
+.course-header{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.course-actions{display:flex;gap:8px;margin:10px 0}
+.course-actions input{padding:8px;border-radius:8px;border:1px solid #e6e9ef}
+.progress-wrap{margin:10px 0}
+.progress{height:12px;background:#eef2f8;border-radius:999px;overflow:hidden}
+.progress-bar{height:100%;background:var(--accent);width:0%}
+.lessons .lesson-item{display:flex;justify-content:space-between;align-items:center;padding:8px;border-radius:8px;border:1px solid #f1f5f9}
+.lesson-left{display:flex;gap:10px;align-items:center}
+.lesson-meta{display:flex;flex-direction:column}
+.lesson-title{font-weight:600}
+.lesson-sub{font-size:0.9rem}
+.lesson-actions button{padding:6px 8px;border-radius:8px;border:0;cursor:pointer}
+.danger{background:#fff;color:var(--danger);border:1px solid rgba(239,68,68,0.12)}
+.small{padding:6px 8px;font-size:0.9rem}
+
+/* notes */
+.notes textarea{width:100%;padding:8px;border-radius:8px;border:1px solid #e6e9ef}
+
+/* responsive */
+@media(min-width:800px){
+  .layout{grid-template-columns:260px 1fr 260px;align-items:start}
+  #authSection{margin:30px auto}
+  .leftcol{position:sticky;top:12px}
+  .rightcol{position:sticky;top:12px}
+}
+</style>
+
+  <script>
+  window.console = window.console || function(t) {};
+</script>
+
+  
+  
+</head>
+
+<body translate="no" data-new-gr-c-s-check-loaded="14.1248.0" data-gr-ext-installed="">
+  
+
+
+  
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>English Speaking Learning App</title>
+  <link rel="stylesheet" href="./styles.css">
+
+
+  <div id="app" class="app-root">
+    <!-- AUTH -->
+    <section id="authSection" class="card center hidden">
+      <h1>English Speaking</h1>
+      <div id="authTabs" class="tabs">
+        <button data-tab="login" class="tab-btn active">Login</button>
+        <button data-tab="signup" class="tab-btn">Signup</button>
+      </div>
+
+      <form id="loginForm" class="form">
+        <label>Email<input id="loginEmail" required="" type="email"></label>
+        <label>Password<input id="loginPass" required="" type="password"></label>
+        <div class="actions">
+          <button type="submit">Login</button>
+        </div>
+        <p class="muted">या नया account बनाइये — Signup पर क्लिक करें</p>
+      </form>
+
+      <form id="signupForm" class="form hidden">
+        <label>Name<input id="signupName" required=""></label>
+        <label>Email<input id="signupEmail" required="" type="email"></label>
+        <label>Password<input id="signupPass" required="" type="password" minlength="6"></label>
+        <div class="actions">
+          <button type="submit">Signup</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- MAIN APP -->
+    <main id="mainSection" class="">
+      <header class="topbar">
+        <h2>English Speaking Courses</h2>
+        <div class="top-controls">
+          <input id="globalSearch" placeholder="Search courses or lessons...">
+          <div class="user-area">
+            <span id="greeting">Hi, Manish</span>
+            <button id="logoutBtn" class="ghost">Logout</button>
+          </div>
+        </div>
+      </header>
+
+      <div class="layout">
+        <aside class="leftcol">
+          <div class="panel card">
+            <h3>Your Courses</h3>
+            <div class="small-actions">
+              <input id="newCourseTitle" placeholder="New course title">
+              <button id="addCourseBtn">Add Course</button>
+            </div>
+            <ul id="coursesList" class="list"><li class="muted">कोई कोर्स नहीं है।</li></ul>
+          </div>
+        </aside>
+
+        <section class="centercol">
+          <div id="courseView" class="card hidden">
+            <div class="course-header">
+              <div>
+                <h3 id="courseTitleDisplay"></h3>
+                <p id="courseMeta" class="muted"></p>
+              </div>
+              <div>
+                <button id="deleteCourseBtn" class="danger">Delete Course</button>
+              </div>
+            </div>
+
+            <div class="course-actions">
+              <input id="lessonTitle" placeholder="Lesson title">
+              <input id="lessonVideo" placeholder="Video URL (optional)">
+              <button id="addLessonBtn">Add Lesson</button>
+            </div>
+
+            <div id="progressWrap" class="progress-wrap">
+              <label>Progress</label>
+              <div class="progress">
+                <div id="progressBar" class="progress-bar" style="width:0%"></div>
+              </div>
+              <small id="progressText" class="muted">0% completed</small>
+            </div>
+
+            <ul id="lessonsList" class="list lessons"></ul>
+
+            <div class="notes card small">
+              <h4>Course Notes</h4>
+              <textarea id="courseNotes" rows="6" placeholder="Write notes for this course..."></textarea>
+              <div class="actions" style="justify-content:flex-end">
+                <button id="saveNotesBtn">Save Notes</button>
+              </div>
+            </div>
+          </div>
+
+          <div id="emptyCenter" class="card center muted">
+            कोई course चुनिए या नया जोड़िए।
+          </div>
+        </section>
+
+        <aside class="rightcol">
+          <div class="card">
+            <h3>Quick Tips</h3>
+            <ol>
+              <li>Daily practice — 15-30 minutes</li>
+              <li>Record and listen to your voice</li>
+              <li>Use short video lessons</li>
+            </ol>
+          </div>
+        </aside>
+      </div>
+    </main>
+  </div>
+
+  <template id="courseItemTpl"></template>
+
+  <template id="lessonTpl"></template>
+
+  <script src="./app.js.download" defer=""></script>
+
+
+  
+      <script id="rendered-js">
+// Simple Learning App - vanilla JS
+// storage design:
+// users stored in "es_users_v1" -> { email: {name, email, passHash(optional), data:{ courses: [...] } } }
+// current logged in email stored in "es_current_v1"
+
+const USERS_KEY = "es_users_v1";
+const CURR_KEY = "es_current_v1";
+
+/////////////////////
+// Helper functions
+/////////////////////
+function $(id) {return document.getElementById(id);}
+function qs(sel, root = document) {return root.querySelector(sel);}
+function qsa(sel, root = document) {return Array.from(root.querySelectorAll(sel));}
+function saveUsers(users) {localStorage.setItem(USERS_KEY, JSON.stringify(users));}
+function loadUsers() {try {return JSON.parse(localStorage.getItem(USERS_KEY) || "{}");} catch (e) {return {};}}
+function setCurrent(email) {localStorage.setItem(CURR_KEY, email);}
+function getCurrent() {return localStorage.getItem(CURR_KEY);}
+function clearCurrent() {localStorage.removeItem(CURR_KEY);}
+function uid() {return Date.now().toString(36) + Math.random().toString(36).slice(2, 7);}
+function clamp(n, min, max) {return Math.max(min, Math.min(max, n));}
+
+/////////////////////
+// Auth UI
+/////////////////////
+const authSection = $("authSection");
+const signupForm = $("signupForm");
+const loginForm = $("loginForm");
+const signupTabBtn = qsa(".tab-btn")[1];
+const loginTabBtn = qsa(".tab-btn")[0];
+
+loginTabBtn.addEventListener("click", () => switchAuthTab("login"));
+signupTabBtn.addEventListener("click", () => switchAuthTab("signup"));
+
+function switchAuthTab(tab) {
+  qsa(".tab-btn").forEach(b => b.classList.remove("active"));
+  qsa(".form").forEach(f => f.classList.add("hidden"));
+  if (tab === "login") {loginTabBtn.classList.add("active");loginForm.classList.remove("hidden");} else
+  {signupTabBtn.classList.add("active");signupForm.classList.remove("hidden");}
+}
+
+signupForm.addEventListener("submit", e => {
+  e.preventDefault();
+  const name = $("signupName").value.trim();
+  const email = $("signupEmail").value.trim().toLowerCase();
+  const pass = $("signupPass").value;
+  if (!name || !email || !pass) return alert("सभी फील्ड भरिए।");
+  const users = loadUsers();
+  if (users[email]) return alert("यह ईमेल पहले से रजिस्टर्ड है। Login करें।");
+  users[email] = { name, email, pass, data: { courses: [] } };
+  saveUsers(users);
+  setCurrent(email);
+  initAppFor(email);
+});
+
+loginForm.addEventListener("submit", e => {
+  e.preventDefault();
+  const email = $("loginEmail").value.trim().toLowerCase();
+  const pass = $("loginPass").value;
+  const users = loadUsers();
+  if (!users[email] || users[email].pass !== pass) return alert("Invalid credentials");
+  setCurrent(email);
+  initAppFor(email);
+});
+
+/////////////////////
+// Main APP elements
+/////////////////////
+const mainSection = $("mainSection");
+const greeting = $("greeting");
+const logoutBtn = $("logoutBtn");
+const globalSearch = $("globalSearch");
+
+const coursesListEl = $("coursesList");
+const courseItemTpl = $("courseItemTpl").content;
+const courseView = $("courseView");
+const emptyCenter = $("emptyCenter");
+const newCourseTitle = $("newCourseTitle");
+const addCourseBtn = $("addCourseBtn");
+const courseTitleDisplay = $("courseTitleDisplay");
+const courseMeta = $("courseMeta");
+const deleteCourseBtn = $("deleteCourseBtn");
+const lessonTitleInput = $("lessonTitle");
+const lessonVideoInput = $("lessonVideo");
+const addLessonBtn = $("addLessonBtn");
+const lessonsList = $("lessonsList");
+const lessonTpl = $("lessonTpl").content;
+const progressBar = $("progressBar");
+const progressText = $("progressText");
+const courseNotes = $("courseNotes");
+const saveNotesBtn = $("saveNotesBtn");
+
+logoutBtn.addEventListener("click", () => {
+  clearCurrent();
+  location.removedByCodePen();
+});
+
+globalSearch.addEventListener("input", () => {
+  renderCoursesList(globalSearch.value.trim());
+});
+
+addCourseBtn.addEventListener("click", () => {
+  const t = newCourseTitle.value.trim();
+  if (!t) return alert("Course title दे।");
+  createCourse(t);
+  newCourseTitle.value = "";
+});
+
+deleteCourseBtn.addEventListener("click", () => {
+  if (!currentCourseId) return;
+  if (!confirm("Delete this course?")) return;
+  deleteCourse(currentCourseId);
+});
+
+addLessonBtn.addEventListener("click", () => {
+  const title = lessonTitleInput.value.trim();
+  const video = lessonVideoInput.value.trim();
+  if (!title) return alert("Lesson title दे।");
+  addLessonToCurrent({ title, video });
+  lessonTitleInput.value = "";
+  lessonVideoInput.value = "";
+});
+
+saveNotesBtn.addEventListener("click", () => {
+  if (!currentCourseId) return;
+  const users = loadUsers();
+  const u = users[currentUserEmail];
+  const c = u.data.courses.find(x => x.id === currentCourseId);
+  if (!c) return;
+  c.notes = courseNotes.value;
+  saveUsers(users);
+  alert("Notes saved");
+});
+
+let currentUserEmail = null;
+let currentCourseId = null;
+
+/////////////////////
+// Init
+/////////////////////
+function init() {
+  const cur = getCurrent();
+  if (cur) {
+    initAppFor(cur);
+  } else {
+    // show auth
+    authSection.classList.remove("hidden");
+    mainSection.classList.add("hidden");
+  }
+}
+init();
+
+function initAppFor(email) {
+  const users = loadUsers();
+  if (!users[email]) {
+    // invalid current -> clear and show auth
+    clearCurrent();
+    alert("User not found, please signup.");
+    location.removedByCodePen();
+    return;
+  }
+  currentUserEmail = email;
+  authSection.classList.add("hidden");
+  mainSection.classList.remove("hidden");
+  greeting.textContent = `Hi, ${users[email].name}`;
+  renderCoursesList();
+}
+
+/////////////////////
+// Course CRUD & UI
+/////////////////////
+function getUserData() {
+  const users = loadUsers();
+  return users[currentUserEmail].data;
+}
+
+function saveUserData(data) {
+  const users = loadUsers();
+  users[currentUserEmail].data = data;
+  saveUsers(users);
+}
+
+function createCourse(title) {
+  const data = getUserData();
+  const newCourse = {
+    id: uid(),
+    title,
+    desc: "",
+    lessons: [], // {id,title,video,done:false}
+    notes: "",
+    createdAt: Date.now() };
+
+  data.courses.unshift(newCourse);
+  saveUserData(data);
+  renderCoursesList();
+  openCourse(newCourse.id);
+}
+
+function deleteCourse(id) {
+  const data = getUserData();
+  data.courses = data.courses.filter(c => c.id !== id);
+  saveUserData(data);
+  currentCourseId = null;
+  renderCoursesList();
+  showEmptyCenter();
+}
+
+function renderCoursesList(filter = "") {
+  const data = getUserData();
+  const q = (filter || "").toLowerCase();
+  coursesListEl.innerHTML = "";
+  if (!data.courses.length) {
+    const li = document.createElement("li");li.className = "muted";li.textContent = "कोई कोर्स नहीं है।";
+    coursesListEl.appendChild(li);
+    showEmptyCenter();
+    return;
+  }
+  let matched = data.courses;
+  if (q) {
+    matched = data.courses.filter(c => c.title.toLowerCase().includes(q) || (c.lessons || []).some(l => l.title.toLowerCase().includes(q)));
+  }
+  matched.forEach(c => {
+    const node = courseItemTpl.cloneNode(true);
+    const li = node.querySelector("li");
+    const btn = node.querySelector(".course-select");
+    const count = node.querySelector(".course-count");
+    btn.textContent = c.title;
+    count.textContent = `${c.lessons.length} lessons`;
+    btn.addEventListener("click", () => openCourse(c.id));
+    coursesListEl.appendChild(node);
+  });
+
+  // if currentCourseId exists ensure it's visible or open first item
+  if (currentCourseId) {
+    // keep
+  } else {
+    // open first by default
+    openCourse(matched[0].id);
+  }
+}
+
+function showEmptyCenter() {
+  courseView.classList.add("hidden");
+  emptyCenter.classList.remove("hidden");
+}
+
+function openCourse(id) {
+  const data = getUserData();
+  const course = data.courses.find(x => x.id === id);
+  if (!course) return;
+  currentCourseId = id;
+  courseView.classList.remove("hidden");
+  emptyCenter.classList.add("hidden");
+  courseTitleDisplay.textContent = course.title;
+  courseMeta.textContent = `Created: ${new Date(course.createdAt).toLocaleDateString()} • ${course.lessons.length} lessons`;
+  courseNotes.value = course.notes || "";
+  renderLessons(course);
+  updateProgressView(course);
+}
+
+/////////////////////
+// Lessons
+/////////////////////
+function addLessonToCurrent({ title, video }) {
+  if (!currentCourseId) return alert("पहले course चुनिए।");
+  const users = loadUsers();
+  const u = users[currentUserEmail];
+  const c = u.data.courses.find(x => x.id === currentCourseId);
+  if (!c) return;
+  c.lessons.push({ id: uid(), title, video: video || "", done: false });
+  saveUsers(users);
+  renderLessons(c);
+  updateProgressView(c);
+}
+
+function renderLessons(course) {
+  lessonsList.innerHTML = "";
+  if (!course.lessons.length) {
+    const li = document.createElement("li");li.className = "muted";li.textContent = "No lessons yet. Add one.";
+    lessonsList.appendChild(li);return;
+  }
+  course.lessons.forEach(l => {
+    const node = lessonTpl.cloneNode(true);
+    const li = node.querySelector("li");
+    const chk = node.querySelector(".lesson-complete");
+    const title = node.querySelector(".lesson-title");
+    const sub = node.querySelector(".lesson-sub");
+    const playBtn = node.querySelector(".play-btn");
+    const rmBtn = node.querySelector(".remove-lesson");
+
+    chk.checked = !!l.done;
+    title.textContent = l.title;
+    sub.textContent = l.video ? "Video attached" : "No video";
+    chk.addEventListener("change", () => {
+      toggleLessonDone(course.id, l.id, chk.checked);
+    });
+    playBtn.addEventListener("click", () => {
+      if (l.video) {
+        // open video in new tab
+        window.open(l.video, "_blank");
+      } else {
+        alert("No video URL. You can add a video link while creating lesson.");
+      }
+    });
+    rmBtn.addEventListener("click", () => {
+      if (confirm("Delete lesson?")) {
+        removeLesson(course.id, l.id);
+      }
+    });
+
+    lessonsList.appendChild(node);
+  });
+}
+
+function toggleLessonDone(courseId, lessonId, done) {
+  const users = loadUsers();
+  const u = users[currentUserEmail];
+  const c = u.data.courses.find(x => x.id === courseId);
+  if (!c) return;
+  const l = c.lessons.find(x => x.id === lessonId);
+  if (!l) return;
+  l.done = !!done;
+  saveUsers(users);
+  updateProgressView(c);
+}
+
+function removeLesson(courseId, lessonId) {
+  const users = loadUsers();
+  const u = users[currentUserEmail];
+  const c = u.data.courses.find(x => x.id === courseId);
+  if (!c) return;
+  c.lessons = c.lessons.filter(x => x.id !== lessonId);
+  saveUsers(users);
+  if (currentCourseId === courseId) {
+    renderLessons(c);
+    updateProgressView(c);
+  }
+}
+
+function updateProgressView(course) {
+  const total = (course.lessons || []).length;
+  const done = (course.lessons || []).filter(x => x.done).length;
+  const pct = total === 0 ? 0 : Math.round(done / total * 100);
+  progressBar.style.width = pct + "%";
+  progressText.textContent = `${pct}% completed (${done}/${total})`;
+}
+
+/////////////////////
+// Utility: Ensure simple demo user for easier testing
+/////////////////////
+(function seedDemo() {
+  const users = loadUsers();
+  if (!users["demo@es.app"]) {
+    users["demo@es.app"] = {
+      name: "Demo User",
+      email: "demo@es.app",
+      pass: "demo123",
+      data: {
+        courses: [
+        { id: uid(), title: "Basic Conversations", desc: "Start speaking basic sentences", lessons: [
+          { id: uid(), title: "Greetings & Introductions", video: "", done: false },
+          { id: uid(), title: "Common Questions", video: "", done: false }],
+          notes: "Practice aloud daily.", createdAt: Date.now() - 1000 * 60 * 60 * 24 * 10 },
+        { id: uid(), title: "Pronunciation Practice", desc: "Focus on sounds", lessons: [], notes: "Record yourself", createdAt: Date.now() - 1000 * 60 * 60 * 24 * 2 }] } };
+
+
+
+    saveUsers(users);
+  }
+})();
+//# sourceURL=pen.js
+    </script>
+
+  
+
+
+
+</body><grammarly-desktop-integration data-grammarly-shadow-root="true"><template shadowrootmode="open"><style>
+      div.grammarly-desktop-integration {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        margin: -1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        white-space: nowrap;
+        border: 0;
+        -moz-user-select: none;
+        -webkit-user-select: none;
+        -ms-user-select:none;
+        user-select:none;
+      }
+
+      div.grammarly-desktop-integration:before {
+        content: attr(data-content);
+      }
+    </style><div aria-label="grammarly-integration" role="group" tabindex="-1" class="grammarly-desktop-integration" data-content="{&quot;mode&quot;:&quot;full&quot;,&quot;isActive&quot;:true,&quot;isUserDisabled&quot;:false}"></div></template></grammarly-desktop-integration></html>
